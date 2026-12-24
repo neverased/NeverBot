@@ -13,8 +13,8 @@ General-purpose Discord chatbot built with NestJS and Discord.js. Features conve
 
 ## Prerequisites
 
-- Node.js 26.x
-- Corepack with pnpm 12 (`npm install -g corepack@0.35.0 && corepack enable` if `corepack` is missing)
+- Node.js matching `.nvmrc`
+- pnpm matching the `packageManager` field in `package.json`
 - MongoDB URI for persistence; `compose.yaml` includes a local MongoDB service
 - OpenAI API key
 - Discord Bot token and Application ID
@@ -86,9 +86,9 @@ For authenticated MongoDB connections, keep credentials in local environment var
 ## Install
 
 ```bash
-pnpm install
-# or
-npm install
+# From the repository root, if pnpm is missing or outdated
+npm install --global "$(node -p "require('./package.json').packageManager")"
+pnpm install --frozen-lockfile
 ```
 
 ## Commands Registration (Discord)
@@ -97,8 +97,6 @@ Registers all slash commands under `src/discord/commands/**`.
 
 ```bash
 pnpm register-commands
-# or
-npx ts-node src/register-commands.ts
 ```
 
 Ensure `BOT_TOKEN` and `DISCORD_APPLICATION_ID` are set.
@@ -177,7 +175,7 @@ pnpm test:cov
 
 ## Deployment
 
-Use the provided `compose.yaml` for a single-host deployment with the bot and a local MongoDB 8.3.1 container. MongoDB is only exposed on the internal Compose network; the API binds to `127.0.0.1:3500` by default so it can sit behind a local reverse proxy. The `pnpm compose:*` scripts tag the app image from `package.json` version, for example `neverbot:5.4.0`.
+Use the provided `compose.yaml` for a single-host deployment with the bot and a local MongoDB container. MongoDB is only exposed on the internal Compose network; the API binds to `127.0.0.1:3500` by default so it can sit behind a local reverse proxy. The `pnpm compose:*` scripts tag the app image from `package.json` version.
 
 Minimum `.env` values for Compose:
 
@@ -208,7 +206,7 @@ For LAN or reverse-proxy exposure, set `APP_HOST=0.0.0.0` only when the host fir
 Register Discord commands once per deploy when commands change:
 
 ```bash
-docker compose run --rm neverbot pnpm register-commands
+docker compose exec -T neverbot node dist/register-commands.js
 ```
 
 ## Operations

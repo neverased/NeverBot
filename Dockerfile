@@ -1,50 +1,27 @@
-# Use the same major Node.js version as CI and local development.
 FROM node:26.13.0 AS base
-
-# Set up PNPM environment variables
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-
-# Node 25+ does not bundle Corepack; install it to use packageManager-pinned pnpm.
-RUN npm install -g corepack@0.35.0 && corepack enable
-
-# Copy the application code to /app
-COPY . /app
-
-# Set /app as the working directory
 WORKDIR /app
 
-# Create a stage for installing production dependencies
-FROM base AS prod-deps
+FROM base AS dependencies
+COPY package.json ./
+RUN npm install --global "$(node -p "require('./package.json').packageManager")"
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Use a mount cache for pnpm to speed up installs, installing only production dependencies
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --frozen-lockfile
+FROM dependencies AS prod-deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --store-dir=/pnpm/store --prod --frozen-lockfile
 
-# Create a stage for building the application
-FROM base AS build
-
-# Use the same cache, install all dependencies, then build the app
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+FROM dependencies AS build
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --store-dir=/pnpm/store --frozen-lockfile
+COPY nest-cli.json tsconfig.json tsconfig.build.json ./
+COPY src ./src
 RUN pnpm run build
 
-# Final image: copy production deps and built files
-FROM base
-
-# Copy the node_modules folder from prod-deps
-COPY --from=prod-deps /app/node_modules /app/node_modules
-
-# Copy the built artifacts from build
-COPY --from=build /app/dist /app/dist
-
-# Copy the CHANGELOG.md file
-COPY CHANGELOG.md /app/CHANGELOG.md
-
+FROM base AS runtime
 ENV NODE_ENV=production
-
-# Expose port 3500 (matches app default PORT)
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY package.json CHANGELOG.md ./
 EXPOSE 3500
-
 USER node
-
-# Run the application in production
-CMD [ "node", "dist/main" ]
+CMD ["node", "dist/main"]
