@@ -1,13 +1,33 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "docker:enableMajor",
+    ":maintainLockFilesWeekly"
   ],
+  "timezone": "Europe/Warsaw",
   "packageRules": [
     {
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action"],
       "groupName": "GitHub Actions"
+    },
+    {
+      "matchDepNames": ["node"],
+      "matchManagers": ["dockerfile", "nvm", "github-actions", "npm"],
+      "groupName": "Node.js"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "runtime dependencies"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "development dependencies"
     }
   ]
 }
