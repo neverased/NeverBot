@@ -6,6 +6,8 @@ import * as path from 'node:path';
 
 import { REST, Routes, SlashCommandBuilder } from 'discord.js';
 
+import { isCommandFile } from './command-file';
+
 interface Command {
   data: SlashCommandBuilder;
   execute: (...args: unknown[]) => void;
@@ -33,9 +35,8 @@ export async function setCommands(): Promise<void> {
     for (const folder of commandFolders) {
       const commandsPath: string = path.join(foldersPath, folder);
       const commandFiles: string[] = (await fs.readdir(commandsPath)).filter(
-        (file) => file.endsWith('.js') || file.endsWith('.ts'),
+        isCommandFile,
       );
-
       for (const file of commandFiles) {
         const filePath: string = path.join(commandsPath, file);
         try {

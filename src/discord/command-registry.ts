@@ -7,6 +7,7 @@ import { ServersService } from '../servers/servers.service';
 import { User as UserModel } from '../users/entities/user.entity';
 import { UserMessagesService } from '../users/messages/messages.service';
 import { UsersService } from '../users/users.service';
+import { isCommandFile } from './command-file';
 
 export interface Command {
   data: { name: string; description?: string };
@@ -38,10 +39,7 @@ export class CommandRegistry {
     const commandFolders = await fs.readdir(folder);
     for (const sub of commandFolders) {
       const commandsPath = path.join(folder, sub);
-      const files = (await fs.readdir(commandsPath)).filter((f) => {
-        if (f.endsWith('.d.ts')) return false;
-        return f.endsWith('.js') || f.endsWith('.ts');
-      });
+      const files = (await fs.readdir(commandsPath)).filter(isCommandFile);
       for (const file of files) {
         const filePath = path.join(commandsPath, file);
         const importedModule: { default?: Command } & Partial<Command> =
