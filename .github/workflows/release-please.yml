@@ -13,7 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Release Please
-        # googleapis/release-please-action v5.0.4
         uses: googleapis/release-please-action@v5.0.4
         with:
           token: ${{ secrets.CWB_TOKEN }}
