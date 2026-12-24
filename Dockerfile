@@ -1,4 +1,4 @@
-FROM node:26.13.0 AS base
+FROM node:26.15.1 AS base
 WORKDIR /app
 
 FROM base AS dependencies
