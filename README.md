@@ -44,7 +44,8 @@ DISCORD_APPLICATION_ID=your_discord_app_id
 GPT_KEY=your_openai_api_key
 MONGO_URI=mongodb://localhost:27017/neverbot
 
-# Legacy (optional fallback):
+# Atlas fallback when MONGO_URI is unset (all three required):
+# MONGO_HOST=cluster.example.org
 # MONGO_USER=your_mongodb_user
 # MONGO_PW=your_mongodb_password
 
@@ -79,7 +80,7 @@ LLM_PROMPT_CACHE_KEY_PREFIX=neverbot
 # USER_MESSAGE_RETENTION_DAYS=90
 ```
 
-Mongo is configured in `src/app.module.ts` to prefer `MONGO_URI`. If not set, it will fall back to `MONGO_USER`/`MONGO_PW`.
+`MONGO_URI` takes precedence. If you use separate Atlas credentials, set `MONGO_HOST` to the cluster hostname without a scheme, port or path. The app builds the SRV connection string from these three variables.
 For authenticated MongoDB connections, keep credentials in local environment variables or secrets, not in committed examples.
 
 ## Install
@@ -248,7 +249,7 @@ docker compose run --rm neverbot pnpm register-commands
 - No replies: verify the bot has permissions and the channel is enabled (see `/setbotchannels`).
 - Command not found: re‑run command registration and check `DISCORD_APPLICATION_ID`.
 - OpenAI errors: confirm `GPT_KEY` is set and OpenAI access is active.
-- Mongo connection: confirm `MONGO_URI` or `MONGO_USER`/`MONGO_PW` and network access.
+- Mongo connection: confirm `MONGO_URI` or `MONGO_HOST`/`MONGO_USER`/`MONGO_PW` and network access.
 - Conversation issues: use `/resetconversation` to clear conversation context.
 - Missing personality summaries: run `pnpm personality:refresh` after enough user messages have been collected. Add `-- --force` to recompute existing summaries.
 

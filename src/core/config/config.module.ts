@@ -9,8 +9,8 @@ import * as Joi from 'joi';
       validationSchema: Joi.object({
         BOT_TOKEN: Joi.string().required(),
         GPT_KEY: Joi.string().required(),
-        // New preferred connection string; keep legacy user/pw optional for fallback
         MONGO_URI: Joi.string().uri().optional(),
+        MONGO_HOST: Joi.string().hostname().optional(),
         MONGO_USER: Joi.string().optional(),
         MONGO_PW: Joi.string().optional(),
         DISCORD_APPLICATION_ID: Joi.string().optional(),
